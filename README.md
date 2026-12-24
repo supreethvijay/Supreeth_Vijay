@@ -4,6 +4,15 @@ Personal Portfolio of UX, Product, Interaction, Motion & AI Designer — built w
 
 ---
 
+## Creative Experience Highlights
+
+1. **Spatial Infinite Studio Canvas** — Switch between **Grid View** and **Studio Canvas** to pan, zoom, jump between discipline clusters, read studio notes, and navigate via a live minimap.
+2. **Prompt-Adaptive `⌘K` Command Palette** — Press `⌘K` (or `Ctrl+K`) anywhere to search projects, filter by intent, jump to prototypes, or morph the portfolio's live mood (*Studio*, *Kinetic*, *Editorial*).
+3. **Interactive Motion State-Machine Previews + View Transitions** — Every project card renders a lightweight hover-reactive motion preview (and auto-plays `.mp4`/`.webm` hover loops when you add a `video` path in `js/data/projects.js`), with smooth **View Transitions API** morphing.
+4. **Live Playable Case Studies** — Standalone interactive micro-prototypes in `assets/prototypes/` run directly inside the quick-view modal and dynamic case study pages (`pages/case-study-template.html?project=<id>`).
+
+---
+
 ## Project Structure
 
 ```text
@@ -15,28 +24,37 @@ Supreeth_Vijay/
 ├── assets/
 │   ├── icons/favicon.svg           # Brand mark & favicon
 │   ├── images/                     # Case study screenshots & thumbnails
-│   ├── videos/                     # Motion reels, UI loops (.mp4 / .webm)
-│   └── prototypes/                 # Standalone embeddable AI/interaction demos
+│   ├── videos/                     # Motion reels & hover-play loops (.mp4 / .webm)
+│   └── prototypes/                 # Standalone playable micro-prototypes
+│       ├── ai-command-canvas.html
+│       ├── spatial-gesture-deck.html
+│       └── kinetic-motion-engine.html
 │
 ├── css/
 │   ├── reset.css                   # Modern reset & accessibility helpers
-│   ├── tokens.css                  # Theme colors, typography, spacing & motion curves
+│   ├── tokens.css                  # Theme colors, adaptive moods, typography & motion curves
 │   ├── layout.css                  # Responsive grids, header, sections & breakpoints
-│   ├── components.css              # Cards, filters, Motion Lab, native <dialog> modal
-│   └── motion.css                  # Scroll progress, reveals & reduced-motion support
+│   ├── components.css              # Cards, Motion Lab, ⌘K palette & native <dialog> modal
+│   ├── canvas.css                  # Spatial Infinite Studio Canvas, clusters, stickies & minimap
+│   └── motion.css                  # View Transitions, state-machine previews & reduced-motion
 │
 ├── js/
-│   ├── data/projects.js            # Single source of truth for projects & categories
+│   ├── data/projects.js            # Single source of truth for projects, canvas clusters & stickies
 │   ├── modules/
+│   │   ├── transitions.js          # View Transitions API wrapper & adaptive toast notifications
+│   │   ├── previews.js             # Procedural motion state-machine previews & hover-video player
 │   │   ├── navigation.js           # Mobile drawer, theme toggle & active nav states
-│   │   ├── filter.js               # Category filter tabs & project card rendering
-│   │   ├── modal.js                # Accessible native <dialog> case study preview
-│   │   ├── motion.js               # Scroll progress bar, reveal observer & hero stage
-│   │   └── playground.js           # Live Motion & AI Prototyping interactive lab
-│   └── main.js                     # Initializes all modules on load
+│   │   ├── filter.js               # Discipline filters & Grid ↔ Studio Canvas switcher
+│   │   ├── canvas.js               # Spatial Infinite Studio Canvas pan/zoom/minimap engine
+│   │   ├── command-palette.js      # ⌘K prompt-adaptive command palette & mood switcher
+│   │   ├── modal.js                # Accessible <dialog> with Overview ↔ Playable Prototype tabs
+│   │   ├── motion.js               # Scroll progress bar, reveal observer & hero pointer stage
+│   │   ├── playground.js           # Live Motion & AI Prototyping token lab
+│   │   └── case-study.js           # Dynamic case study hydrator (?project=<id>)
+│   └── main.js                     # Boots & connects all modules
 │
 └── pages/
-    └── case-study-template.html    # Duplicate this file for full project case studies
+    └── case-study-template.html    # Dynamic playable case study page (or duplicate per project)
 ```
 
 ---
@@ -63,13 +81,11 @@ cd Supreeth_Vijay
 ```
 
 ### Every time you start editing
-Pull the latest changes before making edits:
 ```bash
 git pull origin main
 ```
 
 ### Every time you finish editing
-Save and push your changes back to GitHub:
 ```bash
 git status
 git add .
@@ -85,4 +101,4 @@ git push origin main
 2. Go to **Settings → Pages**
 3. Under **Build and deployment → Source**, choose **Deploy from a branch**
 4. Select branch **`main`** and folder **`/ (root)`**, then click **Save**
-5. Your live portfolio will publish automatically at `https://supreethvijay.github.io/Supreeth_Vijay/`
+5. Your live portfolio publishes automatically at `https://supreethvijay.github.io/Supreeth_Vijay/`

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Motion System — Scroll Progress, Reveals, Ambient Choreographies
+   Motion System — View Transitions, State-Machine Previews, Scroll & Reveals
    ========================================================================== */
 
 /* Top Scroll Progress Indicator */
@@ -45,8 +45,9 @@
   animation: pulseGlow 2.4s var(--ease-smooth) infinite;
 }
 
-/* Native <dialog> Open Transition (Progressive Enhancement via @starting-style) */
-dialog.project-dialog[open] {
+/* Native <dialog> Open Transitions (Progressive Enhancement via @starting-style) */
+dialog.project-dialog[open],
+dialog.command-dialog[open] {
   opacity: 1;
   transform: translateY(0) scale(1);
   transition: opacity var(--dur-base) var(--ease-out-expo),
@@ -54,11 +55,65 @@ dialog.project-dialog[open] {
 }
 
 @starting-style {
-  dialog.project-dialog[open] {
+  dialog.project-dialog[open],
+  dialog.command-dialog[open] {
     opacity: 0;
     transform: translateY(16px) scale(0.97);
   }
 }
+
+/* View Transitions API — Smooth Cross-State Morphing */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Procedural Card Motion State-Machine Animations */
+.sm-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sm-orbit {
+  transform-origin: center;
+  transition: transform 650ms var(--ease-spring);
+}
+
+.project-card:hover .sm-orbit {
+  transform: rotate(36deg) scale(1.08);
+}
+
+.sm-wave {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 40;
+  transition: stroke-dashoffset 800ms var(--ease-out-expo), stroke-width 300ms ease;
+}
+
+.project-card:hover .sm-wave {
+  stroke-dashoffset: 0;
+  stroke-width: 3.5;
+}
+
+.sm-node-ring {
+  transform-origin: center;
+  transition: transform 520ms var(--ease-spring), opacity 320ms ease;
+}
+
+.project-card:hover .sm-node-ring {
+  transform: scale(1.28);
+  opacity: 0.95;
+}
+
+.sm-bar {
+  transform-origin: bottom center;
+  transition: transform 420ms var(--ease-spring);
+}
+
+.project-card:hover .sm-bar-1 { transform: scaleY(1.35); }
+.project-card:hover .sm-bar-2 { transform: scaleY(0.72); }
+.project-card:hover .sm-bar-3 { transform: scaleY(1.48); }
+.project-card:hover .sm-bar-4 { transform: scaleY(0.88); }
 
 /* Reduced Motion Respect (Accessibility) */
 @media (prefers-reduced-motion: reduce) {

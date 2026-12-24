@@ -1,14 +1,14 @@
 /* ==========================================================================
-   Design Tokens — Colors, Typography, Spacing, Motion Curves
+   Design Tokens — Colors, Typography, Spacing, Motion Curves & Adaptive Moods
    ========================================================================== */
 
 :root {
-  /* Palette (Dark Mode Default) */
+  /* Palette (Dark Mode Default — Studio Mood) */
   --bg: #090a0f;
   --bg-elevated: #11131b;
   --bg-card: #151824;
   --bg-card-hover: #1b2030;
-  --bg-glass: rgba(13, 15, 23, 0.72);
+  --bg-glass: rgba(13, 15, 23, 0.76);
 
   --text: #f3f5fa;
   --text-muted: #9aa3b8;
@@ -65,7 +65,7 @@
   --bg-elevated: #ffffff;
   --bg-card: #ffffff;
   --bg-card-hover: #f0f2f9;
-  --bg-glass: rgba(246, 247, 251, 0.8);
+  --bg-glass: rgba(246, 247, 251, 0.82);
 
   --text: #111420;
   --text-muted: #505970;
@@ -81,4 +81,37 @@
 
   --shadow-card: 0 16px 36px -22px rgba(17, 20, 32, 0.18);
   --shadow-glow: 0 0 0 1px rgba(94, 61, 245, 0.22), 0 24px 48px -24px rgba(94, 61, 245, 0.28);
+}
+
+/* ==========================================================================
+   Prompt-Adaptive Moods (Switchable via ⌘K Command Palette)
+   ========================================================================== */
+
+[data-mood="kinetic"] {
+  --accent: #ff4d8d;
+  --accent-soft: rgba(255, 77, 141, 0.16);
+  --accent-2: #00e5ff;
+  --accent-2-soft: rgba(0, 229, 255, 0.15);
+  --accent-3: #ffd166;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --dur-fast: 130ms;
+  --dur-base: 280ms;
+  --ease-spring: cubic-bezier(0.22, 1.85, 0.52, 1);
+  --shadow-glow: 0 0 0 1px rgba(255, 77, 141, 0.35), 0 24px 60px -20px rgba(0, 229, 255, 0.35);
+}
+
+[data-mood="editorial"] {
+  --accent: #d9a05b;
+  --accent-soft: rgba(217, 160, 91, 0.15);
+  --accent-2: #8fb8a6;
+  --accent-2-soft: rgba(143, 184, 166, 0.15);
+  --accent-3: #c87d6b;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --dur-fast: 260ms;
+  --dur-base: 520ms;
+  --dur-slow: 840ms;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-glow: 0 0 0 1px rgba(217, 160, 91, 0.28), 0 24px 60px -24px rgba(217, 160, 91, 0.3);
 }

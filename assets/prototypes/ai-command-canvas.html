@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Command Canvas — Playable Prototype</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #141826;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f3f5fa;
+      --muted: #9aa3b8;
+      --accent: #7c5cff;
+      --accent-2: #38e8c6;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(124, 92, 255, 0.22), transparent 50%),
+        radial-gradient(circle at 85% 85%, rgba(56, 232, 198, 0.16), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+    }
+    .badge {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 232, 198, 0.14);
+      color: var(--accent-2);
+      border: 1px solid rgba(56, 232, 198, 0.35);
+    }
+    .prompt-bar {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.45rem 0.55rem;
+    }
+    .prompt-bar input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-size: 0.92rem;
+      padding: 0.35rem 0.5rem;
+      outline: none;
+    }
+    .prompt-bar button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 0.5rem 0.95rem;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 180ms var(--ease), filter 180ms ease;
+    }
+    .prompt-bar button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 180ms var(--ease);
+    }
+    .chip:hover, .chip.is-active {
+      border-color: var(--accent-2);
+      color: var(--text);
+      background: rgba(56, 232, 198, 0.12);
+    }
+    .stage {
+      flex: 1;
+      background: rgba(20, 24, 38, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .confidence-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+    }
+    .meter {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 520ms var(--ease);
+    }
+    .widgets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+    }
+    .widget {
+      background: #0e111b;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      animation: popIn 420ms var(--ease) forwards;
+    }
+    .widget-tag {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .widget h3 { font-size: 0.96rem; font-weight: 600; }
+    .widget p { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
+    .mini-slider { width: 100%; accent-color: var(--accent); margin-top: 0.25rem; }
+    @keyframes popIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span>PROTOTYPE 01 · GENERATIVE UI COMPOSER</span>
+    <span id="status-badge" class="badge">Ready · Interactive</span>
+  </div>
+
+  <form id="prompt-form" class="prompt-bar">
+    <input id="prompt-input" type="text" placeholder="Try: 'Design a mobile onboarding flow' or 'Analyze motion latency'..." />
+    <button type="submit">Synthesize UI</button>
+  </form>
+
+  <div class="chips" id="preset-chips">
+    <button type="button" class="chip is-active" data-preset="onboarding">Mobile Onboarding Flow</button>
+    <button type="button" class="chip" data-preset="motion">Motion Timing Inspector</button>
+    <button type="button" class="chip" data-preset="voice">Voice Co-Pilot Controls</button>
+  </div>
+
+  <div class="stage">
+    <div class="confidence-row">
+      <span id="intent-label">Intent: Mobile Onboarding</span>
+      <div class="meter"><div id="meter-fill" class="meter-fill"></div></div>
+      <span id="confidence-val">94%</span>
+    </div>
+    <div id="widgets" class="widgets"></div>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      onboarding: {
+        intent: "Intent: Adaptive Onboarding Composer",
+        confidence: 96,
+        widgets: [
+          { tag: "Step 01 · Gesture", title: "Swipe-to-Personalize", body: "Dynamic cards adapt to user pacing with spring physics.", slider: true },
+          { tag: "Step 02 · AI Assist", title: "Smart Defaults", body: "Pre-fills workspace layout from 2 quick preference taps.", slider: false },
+          { tag: "Step 03 · Feedback", title: "Micro-Celebration", body: "Subtle 340ms completion morph with reduced-motion fallback.", slider: true }
+        ]
+      },
+      motion: {
+        intent: "Intent: Real-Time Motion Diagnostics",
+        confidence: 93,
+        widgets: [
+          { tag: "Curve Engine", title: "Spring Damping: 0.78", body: "Zero-overshoot settle tuned for tactile mobile sheets.", slider: true },
+          { tag: "Frame Budget", title: "16.6ms Target Lock", body: "GPU-only transform & opacity layers verified.", slider: false },
+          { tag: "Choreography", title: "Stagger Cascade: 45ms", body: "Sequential entry guides focus without visual noise.", slider: true }
+        ]
+      },
+      voice: {
+        intent: "Intent: Multimodal Voice-to-UI",
+        confidence: 91,
+        widgets: [
+          { tag: "Live Transcript", title: "Streaming Intent Parse", body: "Extracts layout constraints as the designer speaks.", slider: false },
+          { tag: "Control Surface", title: "Human-in-the-Loop", body: "Direct sliders override AI suggestions immediately.", slider: true },
+          { tag: "Variation Deck", title: "3 Parallel Branches", body: "Compare minimal, editorial, and dense layouts side-by-side.", slider: false }
+        ]
+      }
+    };
+
+    const widgetsEl = document.getElementById("widgets");
+    const intentEl = document.getElementById("intent-label");
+    const meterEl = document.getElementById("meter-fill");
+    const confEl = document.getElementById("confidence-val");
+    const badgeEl = document.getElementById("status-badge");
+    const inputEl = document.getElementById("prompt-input");
+
+    function renderScenario(key, customText) {
+      const data = SCENARIOS[key] || SCENARIOS.onboarding;
+      badgeEl.textContent = "Synthesizing...";
+      meterEl.style.width = "18%";
+      widgetsEl.innerHTML = "";
+
+      window.setTimeout(() => {
+        intentEl.textContent = customText ? `Intent: "${customText}"` : data.intent;
+        const score = customText ? Math.min(98, 86 + (customText.length % 12)) : data.confidence;
+        meterEl.style.width = score + "%";
+        confEl.textContent = score + "%";
+        badgeEl.textContent = "Live · Interactive";
+
+        data.widgets.forEach((w, idx) => {
+          const card = document.createElement("div");
+          card.className = "widget";
+          card.style.animationDelay = `${idx * 85}ms`;
+          card.innerHTML = `
+            <span class="widget-tag">${w.tag}</span>
+            <h3>${w.title}</h3>
+            <p>${w.body}</p>
+            ${w.slider ? '<input class="mini-slider" type="range" min="10" max="100" value="' + (55 + idx * 15) + '" aria-label="Tune parameter" />' : ""}
+          `;
+          widgetsEl.appendChild(card);
+        });
+      }, 190);
+    }
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("is-active"));
+        chip.classList.add("is-active");
+        inputEl.value = "";
+        renderScenario(chip.dataset.preset);
+      });
+    });
+
+    document.getElementById("prompt-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = inputEl.value.trim();
+      if (!val) return;
+      const lower = val.toLowerCase();
+      const key = lower.includes("motion") || lower.includes("curve")
+        ? "motion"
+        : lower.includes("voice") || lower.includes("audio")
+          ? "voice"
+          : "onboarding";
+      renderScenario(key, val);
+    });
+
+    renderScenario("onboarding");
+  </script>
+</body>
+</html>

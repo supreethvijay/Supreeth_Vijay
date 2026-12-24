@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/canvas.css" />
   <link rel="stylesheet" href="css/motion.css" />
 </head>
 <body>
@@ -48,6 +49,10 @@
       </nav>
 
       <div class="header-actions">
+        <button id="cmd-trigger" class="cmd-trigger" type="button" aria-label="Open prompt command palette">
+          <span>Prompt / Ask</span>
+          <kbd class="kbd">⌘K</kbd>
+        </button>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
           ☀
         </button>
@@ -81,12 +86,13 @@
 
           <p class="hero-lead">
             I’m Supreeth Vijay — crafting expressive interaction systems, tactile motion design, and
-            rapid AI prototypes that bridge human intent and emerging technology across domains.
+            playable AI prototypes across domains. Press <kbd class="kbd">⌘K</kbd> to prompt this
+            portfolio or explore projects on the Spatial Studio Canvas.
           </p>
 
           <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#work">Explore Selected Work</a>
-            <a class="btn btn-secondary" href="#playground">Try Motion Lab</a>
+            <a class="btn btn-primary" href="#work">Explore Playable Work</a>
+            <a class="btn btn-secondary" href="#playground">Open Motion Lab</a>
           </div>
 
           <div class="discipline-pills" aria-label="Core disciplines">
@@ -118,26 +124,64 @@
       </div>
     </section>
 
-    <!-- Selected Work Section -->
+    <!-- Selected Work Section (Grid View ↔ Spatial Infinite Studio Canvas) -->
     <section id="work" class="section">
       <div class="container">
         <div class="section-header reveal">
           <div>
-            <p class="section-eyebrow">01 / Selected Portfolio</p>
-            <h2 class="section-title">Featured Projects</h2>
+            <p class="section-eyebrow">01 / Playable Portfolio</p>
+            <h2 class="section-title">Featured Projects &amp; Studio Board</h2>
           </div>
           <p class="section-subtitle">
-            Filter across Interaction Design, Motion Design, AI Prototyping, and Motion Systems.
-            Edit <code>js/data/projects.js</code> to add or update any project.
+            Browse in responsive Grid View or switch to the interactive Spatial Studio Canvas to pan,
+            zoom, and launch live micro-prototypes.
           </p>
         </div>
 
-        <div class="section-header reveal" style="margin-bottom: 1.75rem;">
+        <div class="view-controls reveal">
           <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter projects by discipline"></div>
-          <span id="projects-count" class="section-eyebrow" style="margin-bottom: 0;"></span>
+
+          <div style="display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;">
+            <span id="projects-count" class="section-eyebrow" style="margin-bottom: 0;"></span>
+            <div class="view-mode-switch" role="group" aria-label="Switch portfolio layout">
+              <button id="view-grid-btn" class="view-mode-btn" type="button" aria-pressed="true">
+                Grid View
+              </button>
+              <button id="view-canvas-btn" class="view-mode-btn" type="button" aria-pressed="false">
+                Studio Canvas
+              </button>
+            </div>
+          </div>
         </div>
 
+        <!-- Mode A: Accessible Responsive Grid View -->
         <div id="projects-grid" class="projects-grid reveal"></div>
+
+        <!-- Mode B: Direction 1 — Spatial Infinite Studio Canvas -->
+        <div
+          id="studio-canvas-shell"
+          class="studio-canvas-shell"
+          hidden
+          aria-label="Interactive Spatial Studio Canvas"
+        >
+          <div class="canvas-hud-top">
+            <span class="canvas-hint">Drag to pan · ⌘/Ctrl + scroll to zoom · Click node to play prototype</span>
+            <div id="canvas-cluster-jumps" class="canvas-cluster-jumps"></div>
+          </div>
+
+          <div id="canvas-world" class="canvas-world"></div>
+
+          <div class="canvas-controls" role="group" aria-label="Canvas zoom controls">
+            <button id="canvas-zoom-out" class="canvas-ctrl-btn" type="button" aria-label="Zoom out">−</button>
+            <span id="canvas-zoom-readout" class="canvas-zoom-readout">72%</span>
+            <button id="canvas-zoom-in" class="canvas-ctrl-btn" type="button" aria-label="Zoom in">+</button>
+            <button id="canvas-fit-btn" class="canvas-ctrl-btn" type="button">Fit All</button>
+          </div>
+
+          <div id="canvas-minimap" class="canvas-minimap" title="Click anywhere on minimap to pan">
+            <div id="minimap-viewport" class="minimap-viewport"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -294,13 +338,13 @@
       </div>
 
       <div class="footer-bottom">
-        <span>© <span id="current-year">2026</span> Supreeth Vijay. Built with semantic HTML, modular CSS, and Vanilla JS.</span>
-        <span>Synced via GitHub · Multi-device ready</span>
+        <span>© <span id="current-year">2026</span> Supreeth Vijay. Pure HTML, CSS &amp; Vanilla JS.</span>
+        <span>Press ⌘K to prompt · Synced via GitHub</span>
       </div>
     </div>
   </footer>
 
-  <!-- Native Accessible Case Study Quick-View Dialog -->
+  <!-- Direction 4: Accessible Case Study Dialog with Live Embedded Playable Prototype Tab -->
   <dialog id="project-dialog" class="project-dialog" aria-labelledby="dialog-title">
     <div class="dialog-inner">
       <div class="dialog-header">
@@ -313,11 +357,33 @@
         </button>
       </div>
 
-      <p id="dialog-role" class="section-eyebrow" style="color: var(--text-muted); margin-bottom: 0;"></p>
-      <p id="dialog-overview" class="project-summary" style="font-size: var(--text-base);"></p>
+      <div class="dialog-tabs" role="tablist" aria-label="Case study views">
+        <button id="tab-overview" class="dialog-tab" type="button" role="tab" aria-selected="true">
+          Case Overview
+        </button>
+        <button id="tab-prototype" class="dialog-tab" type="button" role="tab" aria-selected="false">
+          ▶ Playable Prototype
+        </button>
+      </div>
 
-      <div id="dialog-metrics" class="dialog-metrics"></div>
-      <div id="dialog-tags" class="project-tags"></div>
+      <div id="dialog-panel-overview" style="display: flex; flex-direction: column; gap: 1.1rem;">
+        <p id="dialog-role" class="section-eyebrow" style="color: var(--text-muted); margin-bottom: 0;"></p>
+        <p id="dialog-overview" class="project-summary" style="font-size: var(--text-base);"></p>
+        <div id="dialog-metrics" class="dialog-metrics"></div>
+        <div id="dialog-tags" class="project-tags"></div>
+      </div>
+
+      <div id="dialog-panel-prototype" hidden>
+        <div class="prototype-embed-wrap">
+          <iframe
+            id="dialog-prototype-frame"
+            class="prototype-iframe"
+            title="Live interactive micro-prototype"
+            src="about:blank"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
 
       <div class="dialog-actions">
         <button class="btn btn-secondary" type="button" data-dialog-close>Close</button>
@@ -328,13 +394,50 @@
     </div>
   </dialog>
 
-  <!-- Modular Vanilla Scripts (works both locally via file:// and on any web host) -->
+  <!-- Direction 2: ⌘K Prompt-Adaptive Command Palette -->
+  <dialog id="command-dialog" class="command-dialog" aria-label="Prompt-Adaptive Command Palette">
+    <div class="cmd-input-wrap">
+      <span aria-hidden="true">⌘</span>
+      <input
+        id="cmd-input"
+        class="cmd-input"
+        type="text"
+        placeholder="Ask or command… e.g. 'AI prototypes', 'Studio Canvas', 'Kinetic mood'..."
+        autocomplete="off"
+      />
+      <kbd class="kbd">ESC</kbd>
+    </div>
+
+    <div class="cmd-quick-prompts" aria-label="Quick prompt suggestions">
+      <button type="button" class="cmd-chip" data-cmd-prompt="ai prototyping">Show AI Prototypes</button>
+      <button type="button" class="cmd-chip" data-cmd-prompt="spatial canvas">Studio Canvas</button>
+      <button type="button" class="cmd-chip" data-cmd-prompt="kinetic">Kinetic Mood</button>
+      <button type="button" class="cmd-chip" data-cmd-prompt="editorial">Editorial Mood</button>
+      <button type="button" class="cmd-chip" data-cmd-prompt="motion lab">Motion Lab</button>
+    </div>
+
+    <div id="cmd-results" class="cmd-results" role="listbox"></div>
+
+    <div class="cmd-footer">
+      <span>↑↓ Navigate · Enter Execute</span>
+      <span>Adaptive UI · View Transitions</span>
+    </div>
+  </dialog>
+
+  <!-- Adaptive Feedback Toast -->
+  <div id="portfolio-toast" class="portfolio-toast" role="status" aria-live="polite"></div>
+
+  <!-- Modular Vanilla Scripts (works locally via file:// and on any web host) -->
   <script defer src="js/data/projects.js"></script>
+  <script defer src="js/modules/transitions.js"></script>
+  <script defer src="js/modules/previews.js"></script>
   <script defer src="js/modules/navigation.js"></script>
-  <script defer src="js/modules/filter.js"></script>
-  <script defer src="js/modules/modal.js"></script>
   <script defer src="js/modules/motion.js"></script>
   <script defer src="js/modules/playground.js"></script>
+  <script defer src="js/modules/modal.js"></script>
+  <script defer src="js/modules/canvas.js"></script>
+  <script defer src="js/modules/filter.js"></script>
+  <script defer src="js/modules/command-palette.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>

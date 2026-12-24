@@ -1,0 +1,17 @@
+# macOS / Windows system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor & IDE configs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+tmp/
+.env
+.env.local

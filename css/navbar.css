@@ -1,6 +1,6 @@
 /* ==========================================================================
    Sticky Floating Frosted-Glass Pill Navbar
-   Matches rakeshbepari.com .site-nav design system, responsive across
+   Supreeth's Design System .site-nav, responsive across
    compact phones (320px) through ultrawide/4K displays
    ========================================================================== */
 
@@ -272,7 +272,7 @@
   color: var(--nav-cta-fg);
 }
 
-/* Desktop Sizing (>= 1100px, matching rakeshbepari.com) */
+/* Desktop Sizing (>= 1100px) */
 @media (min-width: 1100px) {
   .site-header {
     padding-top: 1rem;

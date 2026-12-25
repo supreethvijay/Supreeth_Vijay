@@ -392,12 +392,14 @@
           var segStart = (idx / Math.max(1, dashCount)) * dashWindow;
           var segLen = dashWindow / Math.max(1, dashCount);
           var local = clamp01((raw - segStart) / segLen);
-          dash.style.strokeDashoffset = String(round2((1 - easeInOutCubic(local)) * 100));
+          dash.style.opacity = local > 0 ? "1" : "0";
+          dash.style.strokeDashoffset = String(round2((1 - easeInOutCubic(local)) * 102));
         });
 
-        /* 2. Draw the continuous navy SV monogram curve */
+        /* 2. Draw the continuous SV monogram curve (Red -> Green) */
         var pathProgress = clamp01((raw - pathStart) / pathSpan);
-        svPath.style.strokeDashoffset = String(round2((1 - easeInOutCubic(pathProgress)) * 100));
+        svPath.style.opacity = pathProgress > 0 ? "1" : "0";
+        svPath.style.strokeDashoffset = String(round2((1 - easeInOutCubic(pathProgress)) * 102));
 
         if (raw < 1) {
           rafId = requestAnimationFrame(step);
@@ -451,8 +453,10 @@
       loader.classList.add("loader--reduced");
       intro.style.display = "none";
       dashes.forEach(function (d) {
+        d.style.opacity = "1";
         d.style.strokeDashoffset = "0";
       });
+      svPath.style.opacity = "1";
       svPath.style.strokeDashoffset = "0";
       pin.style.opacity = "1";
       pin.style.transform = "scale(1)";

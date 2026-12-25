@@ -44,8 +44,8 @@
 
 /* Central Brand Mark SVG (SV — Ambiguity To Solution, 580x244) */
 .loader__mark {
-  width: clamp(12.5rem, 62vw, 34rem);
-  max-height: 44dvh;
+  width: min(clamp(12.5rem, 62vw, 34rem), calc(44dvh * 596 / 260));
+  aspect-ratio: 596 / 260;
   height: auto;
   overflow: visible;
   opacity: 0;
@@ -84,10 +84,9 @@
   transform: none;
 }
 
-/* Blueprint guide trace behind the live draw-on */
+/* Blueprint guide trace behind the live draw-on (gradient stroke set inline in SVG) */
 .loader__guide-stroke {
   fill: none;
-  stroke: url(#sv-guide-grad);
   stroke-width: 16;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -105,12 +104,12 @@
 /* Animated SV route stroke: Red (Ambiguity) -> Green (To Solution) */
 .loader__route {
   fill: none;
-  stroke: url(#sv-ambiguity-solution);
   stroke-width: 16;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
+  opacity: 0;
 }
 
 .loader__dash {
@@ -121,8 +120,7 @@
 .loader__pin {
   fill: var(--splash-green);
   opacity: 0;
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  transform-origin: 530px 83px;
   transform: scale(0.35);
   will-change: transform, opacity;
 }
@@ -163,8 +161,7 @@
   }
 
   .loader__mark {
-    width: clamp(11rem, 40vw, 22rem);
-    max-height: 52dvh;
+    width: min(clamp(11rem, 40vw, 22rem), calc(52dvh * 596 / 260));
   }
 
   .loader__tagline {
@@ -178,9 +175,15 @@
   }
 
   .loader__mark,
-  .loader__tagline {
+  .loader__tagline,
+  .loader__pin {
     opacity: 1;
     transform: none;
+  }
+
+  .loader__route {
+    opacity: 1;
+    stroke-dashoffset: 0;
   }
 }
 

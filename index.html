@@ -54,7 +54,8 @@
     </div>
 
     <div class="loader__brand">
-      <svg class="loader__mark" viewBox="-8 -8 596 260" role="img" aria-label="SV — Ambiguity To Solution">
+      <svg class="loader__mark" width="596" height="260" viewBox="-8 -8 596 260" role="img"
+        aria-label="SV — Ambiguity To Solution">
         <defs>
           <linearGradient id="sv-ambiguity-solution" gradientUnits="userSpaceOnUse" x1="16" y1="130" x2="530" y2="130">
             <stop offset="0%" stop-color="#DC2626"></stop>
@@ -71,7 +72,7 @@
         </defs>
 
         <!-- Subtle blueprint guide matching exact SV logo paths -->
-        <g class="loader__guide-stroke" aria-hidden="true">
+        <g class="loader__guide-stroke" stroke="url(#sv-guide-grad)" aria-hidden="true">
           <path d="M16 226 H46 M68 226 H98 M120 226 H150"></path>
           <path
             d="M172 226 H193 C232 226 258 205 258 176 S232 126 193 126 H120 C80 126 53 106 53 76 S80 26 120 26 H241 C273 26 291 44 307 72 L400 226 L510 73">
@@ -82,15 +83,15 @@
           aria-hidden="true"></path>
 
         <!-- Live draw-on SV monogram: Red (Ambiguity) -> Green (To Solution) -->
-        <path class="loader__route loader__dash" pathLength="100" d="M16 226 H46"></path>
-        <path class="loader__route loader__dash" pathLength="100" d="M68 226 H98"></path>
-        <path class="loader__route loader__dash" pathLength="100" d="M120 226 H150"></path>
-        <path class="loader__route loader__sv-path" pathLength="100"
+        <path class="loader__route loader__dash" stroke="#DC2626" pathLength="100" d="M16 226 H46"></path>
+        <path class="loader__route loader__dash" stroke="#DC2626" pathLength="100" d="M68 226 H98"></path>
+        <path class="loader__route loader__dash" stroke="#DC2626" pathLength="100" d="M120 226 H150"></path>
+        <path class="loader__route loader__sv-path" stroke="url(#sv-ambiguity-solution)" pathLength="100"
           d="M172 226 H193 C232 226 258 205 258 176 S232 126 193 126 H120 C80 126 53 106 53 76 S80 26 120 26 H241 C273 26 291 44 307 72 L400 226 L510 73">
         </path>
 
         <!-- Green destination pin (Solution) -->
-        <path class="loader__pin" fill-rule="evenodd"
+        <path class="loader__pin" fill="#16A34A" fill-rule="evenodd"
           d="M530 83 C519 69 499 48 499 34 A31 31 0 1 1 561 34 C561 48 541 69 530 83 Z M543 34 A13 13 0 1 0 517 34 A13 13 0 1 0 543 34 Z">
         </path>
       </svg>

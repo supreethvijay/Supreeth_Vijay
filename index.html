@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e0b09" />
+  <meta name="description" content="Supreeth Vijay — UX, Product, Interaction, Motion &amp; AI Designer." />
+  <title>Supreeth Vijay · Portfolio</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+
+  <!-- Design System Typography (Open Sans, Anton, Caveat + System UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@400..700&family=Open+Sans:wght@400..800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Modular Design System & Component Stylesheets -->
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/navbar.css" />
+  <link rel="stylesheet" href="css/splash.css" />
+  <link rel="stylesheet" href="css/canvas-stage.css" />
+
+  <noscript>
+    <style>
+      .loader {
+        display: none;
+      }
+    </style>
+  </noscript>
+  <script>
+    try {
+      var navEntry = performance.getEntriesByType("navigation")[0];
+      if (navEntry && navEntry.type === "back_forward") {
+        document.documentElement.classList.add("loader-skip");
+      }
+    } catch (e) { }
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- 10-Second Splash Screen -->
+  <div id="splash-loader" class="loader" role="status" aria-label="Loading portfolio">
+    <div class="intro" aria-hidden="true">
+      <div class="intro__bg"></div>
+      <div class="intro__glow"></div>
+      <div class="intro__world"></div>
+      <div class="intro__flash"></div>
+    </div>
+
+    <div class="loader__brand">
+      <svg class="loader__mark" viewBox="-8 -8 596 260" role="img" aria-label="SV — Ambiguity To Solution">
+        <defs>
+          <linearGradient id="sv-ambiguity-solution" gradientUnits="userSpaceOnUse" x1="16" y1="130" x2="530" y2="130">
+            <stop offset="0%" stop-color="#DC2626"></stop>
+            <stop offset="40%" stop-color="#DC2626"></stop>
+            <stop offset="58%" stop-color="#16A34A"></stop>
+            <stop offset="100%" stop-color="#16A34A"></stop>
+          </linearGradient>
+          <linearGradient id="sv-guide-grad" gradientUnits="userSpaceOnUse" x1="16" y1="130" x2="530" y2="130">
+            <stop offset="0%" stop-color="#DC2626" stop-opacity="0.22"></stop>
+            <stop offset="42%" stop-color="#DC2626" stop-opacity="0.22"></stop>
+            <stop offset="58%" stop-color="#16A34A" stop-opacity="0.25"></stop>
+            <stop offset="100%" stop-color="#16A34A" stop-opacity="0.25"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Subtle blueprint guide matching exact SV logo paths -->
+        <g class="loader__guide-stroke" aria-hidden="true">
+          <path d="M16 226 H46 M68 226 H98 M120 226 H150"></path>
+          <path
+            d="M172 226 H193 C232 226 258 205 258 176 S232 126 193 126 H120 C80 126 53 106 53 76 S80 26 120 26 H241 C273 26 291 44 307 72 L400 226 L510 73">
+          </path>
+        </g>
+        <path class="loader__guide-pin" fill-rule="evenodd"
+          d="M530 83 C519 69 499 48 499 34 A31 31 0 1 1 561 34 C561 48 541 69 530 83 Z M543 34 A13 13 0 1 0 517 34 A13 13 0 1 0 543 34 Z"
+          aria-hidden="true"></path>
+
+        <!-- Live draw-on SV monogram: Red (Ambiguity) -> Green (To Solution) -->
+        <path class="loader__route loader__dash" pathLength="100" d="M16 226 H46"></path>
+        <path class="loader__route loader__dash" pathLength="100" d="M68 226 H98"></path>
+        <path class="loader__route loader__dash" pathLength="100" d="M120 226 H150"></path>
+        <path class="loader__route loader__sv-path" pathLength="100"
+          d="M172 226 H193 C232 226 258 205 258 176 S232 126 193 126 H120 C80 126 53 106 53 76 S80 26 120 26 H241 C273 26 291 44 307 72 L400 226 L510 73">
+        </path>
+
+        <!-- Green destination pin (Solution) -->
+        <path class="loader__pin" fill-rule="evenodd"
+          d="M530 83 C519 69 499 48 499 34 A31 31 0 1 1 561 34 C561 48 541 69 530 83 Z M543 34 A13 13 0 1 0 517 34 A13 13 0 1 0 543 34 Z">
+        </path>
+      </svg>
+
+      <p class="loader__tagline">
+        <span class="loader__tagline-ambiguity">Ambiguity</span>
+        <span class="loader__tagline-solution">To Solution</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Figma-Inspired Warm-Paper 8px Grid Canvas & Rulers -->
+  <div id="canvas-stage" class="canvas-stage">
+    <!-- Top-left origin square & X/Y Rulers -->
+    <div class="figma-ruler-corner" aria-hidden="true"></div>
+    <div class="figma-ruler figma-ruler--x" aria-hidden="true">
+      <div id="ruler-labels-x" class="figma-ruler__labels"></div>
+      <span id="ruler-needle-x" class="figma-ruler__needle"></span>
+    </div>
+    <div class="figma-ruler figma-ruler--y" aria-hidden="true">
+      <div id="ruler-labels-y" class="figma-ruler__labels"></div>
+      <span id="ruler-needle-y" class="figma-ruler__needle"></span>
+    </div>
+
+    <!-- 8px Snapped Selection Cell & Smart Crosshair Guides -->
+    <span id="figma-guide-x" class="figma-guide figma-guide--x" aria-hidden="true"></span>
+    <span id="figma-guide-y" class="figma-guide figma-guide--y" aria-hidden="true"></span>
+    <span id="canvas-cell" class="canvas-stage__cell" aria-hidden="true"></span>
+
+    <!-- Sticky Frosted-Glass Pill Navbar -->
+    <header id="site-header" class="site-header">
+      <nav class="site-nav" aria-label="Main">
+        <a class="site-nav__logo" href="#top" aria-label="Supreeth Vijay, home">
+          <img src="assets/icons/logo.svg" alt="Supreeth Vijay" width="580" height="244" />
+        </a>
+
+        <div class="site-nav__links">
+          <a class="site-nav__link" href="#work" data-nav-item>Work</a>
+          <a class="site-nav__link" href="#experience" data-nav-item>Experience</a>
+          <a class="site-nav__link" href="#about" data-nav-item>About</a>
+          <a class="site-nav__link" href="#articles" data-nav-item>Articles</a>
+          <a class="site-nav__link" href="#resume" data-nav-item>
+            <span>Resume</span>
+            <svg class="site-nav__icon site-nav__icon--download" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"></path>
+            </svg>
+          </a>
+        </div>
+
+        <div class="site-nav__actions">
+          <a class="site-nav__cta" href="#connect" data-nav-item>
+            <span>Let's Connect</span>
+            <svg class="site-nav__icon site-nav__icon--arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path>
+            </svg>
+          </a>
+
+          <button id="nav-toggle" class="site-nav__toggle" type="button" aria-controls="nav-drawer" aria-expanded="false"
+            aria-label="Toggle navigation menu">
+            <span class="site-nav__burger" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Responsive Mobile/Tablet Frosted-Glass Drawer -->
+      <div id="nav-drawer" class="site-nav__drawer" aria-hidden="true">
+        <ul class="site-nav__drawer-list">
+          <li><a class="site-nav__drawer-link" href="#work" data-nav-item>Work</a></li>
+          <li><a class="site-nav__drawer-link" href="#experience" data-nav-item>Experience</a></li>
+          <li><a class="site-nav__drawer-link" href="#about" data-nav-item>About</a></li>
+          <li><a class="site-nav__drawer-link" href="#articles" data-nav-item>Articles</a></li>
+          <li>
+            <a class="site-nav__drawer-link" href="#resume" data-nav-item>
+              <span>Resume</span>
+              <svg class="site-nav__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10"></path>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__drawer-link site-nav__drawer-link--cta" href="#connect" data-nav-item>
+              <span>Let's Connect</span>
+              <svg class="site-nav__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"></path>
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- Main Content Landmark (ready for upcoming portfolio sections) -->
+    <main id="main-content" class="canvas-content" aria-label="Portfolio content"></main>
+
+    <!-- Subtle Bottom-Right Figma 8px Grid HUD -->
+    <div class="figma-hud" aria-hidden="true">
+      <span class="figma-hud__badge">
+        <span class="figma-hud__dot"></span>
+        <span>8px Grid</span>
+      </span>
+      <span class="figma-hud__sep"></span>
+      <span id="figma-coords" class="figma-hud__coords">X 0 Y 0</span>
+    </div>
+  </div>
+
+  <script defer src="js/modules/splash.js"></script>
+  <script defer src="js/modules/navbar.js"></script>
+  <script defer src="js/modules/canvas.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+
+</html>

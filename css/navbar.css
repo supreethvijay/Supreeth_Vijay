@@ -1,0 +1,394 @@
+/* ==========================================================================
+   Sticky Floating Frosted-Glass Pill Navbar
+   Matches rakeshbepari.com .site-nav design system, responsive across
+   compact phones (320px) through ultrawide/4K displays
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: calc(var(--ruler-size) + env(safe-area-inset-top, 0px));
+  z-index: var(--z-nav);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0.75rem max(0.75rem, env(safe-area-inset-right, 0px)) 0
+    max(0.75rem, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+
+.site-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.3rem;
+  border: 1px solid var(--nav-border);
+  border-radius: var(--radius-pill);
+  background: var(--nav-bg-solid);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: var(--nav-shadow);
+  pointer-events: auto;
+  transition: box-shadow 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.site-header.is-scrolled .site-nav {
+  box-shadow: 0 0.75rem 2rem rgba(17, 17, 19, 0.14);
+  border-color: rgba(17, 17, 19, 0.12);
+}
+
+.site-nav > * {
+  flex: none;
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .site-nav,
+  .site-nav__drawer {
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    background: var(--nav-bg-glass);
+  }
+
+  .site-header.is-scrolled .site-nav {
+    background: rgba(255, 255, 255, 0.84);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-nav,
+  .site-nav__drawer,
+  .site-header.is-scrolled .site-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #ffffff;
+  }
+}
+
+.site-nav__links {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.site-nav__logo,
+.site-nav__link,
+.site-nav__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius-pill);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.site-nav__logo {
+  padding: 0.3rem 0.7rem;
+}
+
+.site-nav__logo img,
+.site-nav__logo svg {
+  flex: none;
+  max-width: none;
+  width: 3.8rem;
+  height: 1.6rem;
+  aspect-ratio: 580 / 244;
+  object-fit: contain;
+  display: block;
+}
+
+.site-nav__logo:hover,
+.site-nav__link:hover {
+  color: var(--ink);
+  background: var(--nav-hover);
+}
+
+.site-nav__link[aria-current="page"],
+.site-nav__link.is-active {
+  color: var(--purple);
+  background: rgba(92, 74, 225, 0.09);
+}
+
+.site-nav__logo:focus-visible,
+.site-nav__link:focus-visible,
+.site-nav__cta:focus-visible,
+.site-nav__toggle:focus-visible,
+.site-nav__drawer-link:focus-visible {
+  outline: 2.5px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.site-nav__icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.site-nav__link:hover .site-nav__icon--download {
+  transform: translateY(1.5px);
+}
+
+/* Primary Dark Pill CTA ("Let's Connect") */
+.site-nav__cta {
+  background: var(--nav-cta-bg);
+  color: var(--nav-cta-fg);
+}
+
+.site-nav__cta:hover {
+  background: var(--nav-cta-hover);
+  color: var(--nav-cta-fg);
+}
+
+.site-nav__cta:hover .site-nav__icon--arrow {
+  transform: translate(2px, -2px);
+}
+
+/* Touch-Friendly Mobile Toggle Button (hidden on desktop) */
+.site-nav__toggle {
+  display: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.site-nav__toggle:hover {
+  background: var(--nav-hover);
+}
+
+/* Animated Hamburger -> Close Icon */
+.site-nav__burger {
+  display: grid;
+  gap: 4px;
+  width: 17px;
+}
+
+.site-nav__burger span {
+  display: block;
+  height: 1.75px;
+  width: 100%;
+  border-radius: 99px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 0.24s var(--ease-out-expo), opacity 0.18s ease;
+}
+
+.site-nav__toggle[aria-expanded="true"] .site-nav__burger span:nth-child(1) {
+  transform: translateY(5.75px) rotate(45deg);
+}
+
+.site-nav__toggle[aria-expanded="true"] .site-nav__burger span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.site-nav__toggle[aria-expanded="true"] .site-nav__burger span:nth-child(3) {
+  transform: translateY(-5.75px) rotate(-45deg);
+}
+
+/* Sticky-Anchored Mobile / Tablet Frosted Drawer */
+.site-nav__drawer {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%) translateY(-0.5rem);
+  z-index: var(--z-drawer);
+  width: min(24rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - var(--ruler-size) - 5.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem;
+  border: 1px solid var(--nav-border);
+  border-radius: 1.5rem;
+  background: var(--nav-bg-solid);
+  color: var(--ink);
+  box-shadow: 0 1rem 2.5rem rgba(17, 17, 19, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease-out-expo),
+    transform 0.28s var(--ease-out-expo),
+    visibility 0.22s;
+}
+
+.site-nav__drawer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.site-nav__drawer-list {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.site-nav__drawer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding: 0.7rem 1rem;
+  border-radius: 1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.site-nav__drawer-link:hover {
+  background: var(--nav-hover);
+  color: var(--ink);
+}
+
+.site-nav__drawer-link.is-active {
+  color: var(--purple);
+  background: rgba(92, 74, 225, 0.09);
+}
+
+.site-nav__drawer-link--cta {
+  margin-top: 0.25rem;
+  background: var(--nav-cta-bg);
+  color: var(--nav-cta-fg);
+}
+
+.site-nav__drawer-link--cta:hover {
+  background: var(--nav-cta-hover);
+  color: var(--nav-cta-fg);
+}
+
+/* Desktop Sizing (>= 1100px, matching rakeshbepari.com) */
+@media (min-width: 1100px) {
+  .site-header {
+    padding-top: 1rem;
+  }
+
+  .site-nav {
+    gap: 0.35rem;
+    padding: 0.4rem;
+    font-size: 1rem;
+  }
+
+  .site-nav__links {
+    gap: 0.25rem;
+  }
+
+  .site-nav__link,
+  .site-nav__cta {
+    padding: 0.68rem 1.15rem;
+  }
+
+  .site-nav__logo {
+    padding: 0.4rem 0.9rem;
+  }
+
+  .site-nav__logo img,
+  .site-nav__logo svg {
+    width: 4.64rem;
+    height: 1.95rem;
+  }
+
+  .site-nav__icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Tablet & Mobile Breakpoint (<= 920px: prevents wrapping or crowding) */
+@media (max-width: 920px) {
+  .site-nav {
+    justify-content: space-between;
+    width: min(30rem, 100%);
+    padding: 0.3rem 0.4rem;
+  }
+
+  .site-nav__links {
+    display: none;
+  }
+
+  .site-nav__toggle {
+    display: grid;
+  }
+
+  .site-nav__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+}
+
+@media (min-width: 921px) {
+  .site-nav__actions {
+    display: contents;
+  }
+
+  .site-nav__drawer {
+    display: none;
+  }
+}
+
+/* Compact Mobile Phones (<= 420px, e.g., iPhone SE / narrow devices) */
+@media (max-width: 420px) {
+  .site-header {
+    padding-top: 0.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .site-nav {
+    font-size: 0.8125rem;
+    padding: 0.25rem 0.3rem;
+  }
+
+  .site-nav__logo {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .site-nav__logo img,
+  .site-nav__logo svg {
+    width: 3.2rem;
+    height: 1.35rem;
+  }
+
+  .site-nav__cta {
+    padding: 0.45rem 0.72rem;
+    gap: 0.3rem;
+  }
+
+  .site-nav__toggle {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .site-nav__drawer {
+    width: calc(100% - 1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav,
+  .site-nav__logo,
+  .site-nav__link,
+  .site-nav__cta,
+  .site-nav__icon,
+  .site-nav__toggle,
+  .site-nav__burger span,
+  .site-nav__drawer,
+  .site-nav__drawer-link {
+    transition: none;
+  }
+}

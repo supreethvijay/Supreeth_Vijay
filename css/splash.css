@@ -1,0 +1,291 @@
+/* ==========================================================================
+   10-Second Cinematic Splash Screen
+   3D UI-Card Tunnel Flight -> White Flash -> Brand Mark Liquid Fill -> Exit
+   Faithfully adapted from rakeshbepari.com
+   ========================================================================== */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  animation: loader-failsafe 0.4s 10s forwards;
+}
+
+.loader--live {
+  animation: none;
+}
+
+.loader-skip .loader {
+  display: none;
+}
+
+@keyframes loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Central Brand Lockup (SV Logo + "Ambiguity To Solution" Tagline) */
+.loader__brand {
+  --splash-red: #DC2626;
+  --splash-green: #16A34A;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  padding-inline: var(--pad);
+}
+
+/* Central Brand Mark SVG (SV — Ambiguity To Solution, 580x244) */
+.loader__mark {
+  width: clamp(12.5rem, 62vw, 34rem);
+  max-height: 44dvh;
+  height: auto;
+  overflow: visible;
+  opacity: 0;
+  transform: scale(6);
+  will-change: transform, opacity;
+}
+
+.loader__tagline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45em;
+  font-family: var(--font-case);
+  font-size: clamp(0.95rem, 2.4vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: clamp(0.08em, 0.2vw, 0.14em);
+  color: var(--splash-red);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(14px);
+  will-change: transform, opacity;
+}
+
+.loader__tagline-ambiguity {
+  color: var(--splash-red);
+}
+
+.loader__tagline-solution,
+.loader__tagline-accent {
+  color: var(--splash-green);
+}
+
+.loader--reduced .loader__mark,
+.loader--reduced .loader__tagline {
+  opacity: 1;
+  transform: none;
+}
+
+/* Blueprint guide trace behind the live draw-on */
+.loader__guide-stroke {
+  fill: none;
+  stroke: url(#sv-guide-grad);
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 4 22;
+}
+
+.loader__guide-pin {
+  fill: none;
+  stroke: rgba(22, 163, 74, 0.38);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+  stroke-linejoin: round;
+}
+
+/* Animated SV route stroke: Red (Ambiguity) -> Green (To Solution) */
+.loader__route {
+  fill: none;
+  stroke: url(#sv-ambiguity-solution);
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.loader__dash {
+  stroke: var(--splash-red);
+}
+
+/* Animated green destination pin (Solution) */
+.loader__pin {
+  fill: var(--splash-green);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(0.35);
+  will-change: transform, opacity;
+}
+
+/* Phase 1: 3D Cosmic Indigo Tunnel */
+.intro {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  font-size: 1vmin;
+  perspective: 100em;
+  --vp-x: 51%;
+  --vp-y: 62%;
+  perspective-origin: var(--vp-x) var(--vp-y);
+  --across: 100vmin;
+  --up: 60vmin;
+  --card-scale: 2;
+  background-color: #0d0b24;
+  background-image: radial-gradient(110% 95% at var(--vp-x) var(--vp-y),
+      #7262ea 0%,
+      #4337a8 24%,
+      #221a5e 52%,
+      #0d0a28 100%);
+}
+
+@media (orientation: portrait) {
+  .intro {
+    --across: 52vmin;
+    --up: 100vmin;
+    --card-scale: 1.5;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .loader__brand {
+    gap: 0.75rem;
+  }
+
+  .loader__mark {
+    width: clamp(11rem, 40vw, 22rem);
+    max-height: 52dvh;
+  }
+
+  .loader__tagline {
+    font-size: clamp(0.875rem, 2vw, 1.2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+
+  .loader__mark,
+  .loader__tagline {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.intro__bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.42;
+  transform-origin: var(--vp-x) var(--vp-y);
+  will-change: transform;
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(209, 204, 250, 0.22) 0, transparent 32%),
+    radial-gradient(circle at 80% 78%, rgba(114, 98, 234, 0.28) 0, transparent 36%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+.intro__glow {
+  position: absolute;
+  top: var(--vp-y);
+  left: var(--vp-x);
+  width: 130em;
+  height: 130em;
+  margin: -65em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+      #ffffff 0%,
+      #efedff 6%,
+      #c8beffcc 15%,
+      #a091ff73 32%,
+      #7d6ef033 56%,
+      #00000000 100%);
+  will-change: transform, opacity;
+}
+
+.intro__world {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--vp-x) var(--vp-y);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.intro__flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* 3D Glass-Beveled UI Mockup Cards in the Tunnel */
+.ui-card {
+  position: absolute;
+  top: var(--vp-y);
+  left: var(--vp-x);
+  width: 46em;
+  height: 23em;
+  font-size: calc(var(--card-scale) * 1em);
+  padding: 0.32em;
+  border-radius: 1.9em;
+  background: linear-gradient(150deg, #fffdf8 0%, #dcd8ec 42%, #9c98b6 100%);
+  box-shadow:
+    inset 0 0.08em 0.04em #ffffffe6,
+    inset 0 -0.08em 0.06em #28264059,
+    0 0.12em #bdb8d4,
+    0 0.24em #a9a4c3,
+    0 0.36em #9590b2,
+    0 0.48em #807ca0,
+    0 0.6em #6c688e,
+    0 0 5em #aaa0ff40,
+    0 2.4em 5em #00000073;
+  will-change: opacity;
+}
+
+.ui-face {
+  position: relative;
+  height: 100%;
+  border-radius: 1.6em;
+  overflow: hidden;
+  background: #141225;
+}
+
+.ui-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(128deg,
+      #ffffff4d 0%,
+      #ffffff14 26%,
+      #00000000 42% 72%,
+      #ffffff1a 100%);
+  box-shadow:
+    inset 0 0.2em 0.1em #ffffffb3,
+    inset 0.14em 0 0.1em #ffffff59,
+    inset 0 -0.22em 0.12em #0000004d,
+    inset -0.14em 0 0.1em #0000002e,
+    inset 0 0 0 0.1em #ffffff38;
+}
+
+.ui-face svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

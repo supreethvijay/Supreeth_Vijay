@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="244" viewBox="0 0 580 244" role="img" aria-labelledby="logo-title logo-desc">
+  <title id="logo-title">SV — Map to Meaning</title>
+  <desc id="logo-desc">A continuous navy SV monogram with a dashed starting path and a teal destination pin.</desc>
+  <g fill="none" stroke="#131C40" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 226 H46 M68 226 H98 M120 226 H150"/>
+    <path d="M172 226 H193 C232 226 258 205 258 176 S232 126 193 126 H120 C80 126 53 106 53 76 S80 26 120 26 H241 C273 26 291 44 307 72 L400 226 L510 73"/>
+  </g>
+  <path fill="#00A99C" fill-rule="evenodd" d="M530 83 C519 69 499 48 499 34 A31 31 0 1 1 561 34 C561 48 541 69 530 83 Z M543 34 A13 13 0 1 0 517 34 A13 13 0 1 0 543 34 Z"/>
+</svg>

@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Design System Tokens
+   Extracted & adapted from rakeshbepari.com
+   ========================================================================== */
+
+:root {
+  /* Dark / Nocturnal Surface Palette */
+  --bg: #0e0b09;
+  --bg-obsidian: #111018;
+  --fg: #f4ece4;
+  --fg-bright: #f5f4fb;
+  --muted: #a89c90;
+  --muted-cool: #a9a3c9;
+  --line: #f4ece424;
+
+  /* Warm Paper / Architectural Studio Palette */
+  --paper: #f8f4ec;
+  --paper-grid: #e5dfd3;
+  --paper-cell-hover: #e5e5e7;
+  --ink: #111113;
+  --ink-warm: #24211c;
+  --ink-body: #3a352d;
+  --ink-muted: #6b6b73;
+
+  /* Brand & Accent Palette */
+  --purple: #5c4ae1;
+  --purple-hover: #4a39c9;
+  --purple-bright: #5e4ee3;
+  --purple-outline: #5b49e0;
+  --purple-tint: #dad5f7;
+  --purple-on-dark: #d1ccfa;
+  --accent: #ff9d5c;
+  --status-green: #4ade80;
+
+  /* Tactile Studio Accents (for notes, tags, callouts) */
+  --sticky-yellow: #f6d77c;
+  --sticky-orange: #f5b46f;
+  --sticky-pink: #f6a493;
+  --sticky-cream: #efe3c8;
+  --scrap-paper: #fbf8f2;
+
+  /* Glassmorphism & Floating Pill Surfaces */
+  --nav-bg-solid: #fffffff0;
+  --nav-bg-glass: #ffffffb8;
+  --nav-border: #11111314;
+  --nav-hover: #11111312;
+  --nav-shadow: 0 0.5rem 1.5rem #11111314;
+  --nav-cta-bg: #222222;
+  --nav-cta-hover: #3a3a3a;
+  --nav-cta-fg: #ffffff;
+
+  /* Typography Families */
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-case: "Open Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-hand: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid Type Scale */
+  --text-eyebrow: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lede: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  --text-heading: clamp(2rem, 4.5vw, 3.5rem);
+  --text-display: clamp(2.75rem, 8vw, 6.5rem);
+
+  /* Layout & Figma 8px Grid Metrics */
+  --pad: clamp(1.25rem, 4vw, 3rem);
+  --grid-unit: 8px;
+  --grid-sub: 40px;
+  --grid-major: 80px;
+  --ruler-size: 24px;
+  --cell: var(--grid-unit);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Motion Curves */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Z-Index Layers */
+  --z-stage: 1;
+  --z-rulers: 15;
+  --z-drawer: 19;
+  --z-nav: 20;
+  --z-loader: 100;
+
+  color-scheme: light dark;
+}
+
+/* Shared Typography Helpers from the Design System */
+.eyebrow {
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+}
+
+.lede {
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: var(--text-lede);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.95rem 1.6rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--purple);
+  color: #ffffff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.button:hover {
+  color: #ffffff;
+  background: var(--purple-hover);
+  transform: translateY(-2px);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:hover {
+    transform: none;
+  }
+}

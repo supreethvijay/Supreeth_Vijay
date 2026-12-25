@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="SV — Supreeth Vijay">
+  <!-- High-contrast rounded badge visible on light & dark browser tabs -->
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="#F8F4EC" stroke="#131C40" stroke-opacity="0.14" stroke-width="2"/>
+
+  <!-- Exact SV — Map to Meaning logo geometry optically tuned for small icon sizes -->
+  <g transform="translate(3.5 20) scale(0.0985)">
+    <g fill="none" stroke="#131C40" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 226 H36 M72 226 H90 M126 226 H144"/>
+      <path d="M178 226 H193 C232 226 258 205 258 176 S232 126 193 126 H120 C80 126 53 106 53 76 S80 26 120 26 H241 C273 26 291 44 307 72 L400 226 L510 73"/>
+    </g>
+    <path fill="#00A99C" fill-rule="evenodd" d="M530 88 C517 71 494 47 494 31 A36 36 0 1 1 566 31 C566 47 543 71 530 88 Z M545 31 A15 15 0 1 0 515 31 A15 15 0 1 0 545 31 Z"/>
+  </g>
+</svg>

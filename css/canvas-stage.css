@@ -325,6 +325,13 @@
 }
 
 /* Responsive & Accessibility Adjustments */
+/* Hide Figma HUD on mobile phones (portrait & landscape); keep on tablets, iPad & desktop */
+@media (max-width: 743px), ((max-height: 500px) and (pointer: coarse)) {
+  .figma-hud {
+    display: none;
+  }
+}
+
 @media (max-width: 639px) {
   :root {
     --ruler-size: 20px;
@@ -332,13 +339,6 @@
 
   .figma-ruler {
     font-size: 8px;
-  }
-
-  .figma-hud {
-    right: max(0.65rem, env(safe-area-inset-right, 0px));
-    bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
-    padding: 0.3rem 0.6rem;
-    font-size: 0.68rem;
   }
 }
 

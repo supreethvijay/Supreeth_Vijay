@@ -1,25 +1,24 @@
 (function () {
   "use strict";
 
-  var TOTAL_DURATION_MS = 10000;
-  var TUNNEL_DURATION_MS = 5800;
-  var MARK_ENTER_DURATION_MS = 900;
-  var FILL_START_DELAY_MS = 450;
-  var FILL_DURATION_MS = 2800;
+  var MAX_VISUAL_FALLBACK_MS = 10000;
+  var MAX_WITH_VOICEOVER_MS = 18000;
+  var SOLAR_DURATION_MS = 5600;
+  var MARK_ENTER_DURATION_MS = 850;
+  var FILL_START_DELAY_MS = 400;
+  var FILL_DURATION_MS = 2500;
   var SOLID_DURATION_MS = 350;
-  var EXIT_HOLD_MS = 100;
+  var EXIT_HOLD_MS = 250;
   var EXIT_DURATION_MS = 500;
 
-  var TRAVEL_Z = 1000;
-  var CARD_COUNT = 26;
-  var WAYPOINTS = [
-    { at: 0, x: 0, y: 0, roll: 0 },
-    { at: 0.38, x: -28, y: 3, roll: -5 },
-    { at: 0.72, x: 14, y: -3, roll: 5 },
-    { at: 1, x: 0, y: 0, roll: 0 }
+  /* 3 Concentric Orbital Rings of 3D UI Cards */
+  var ORBITS = [
+    { count: 4, radiusVmin: 18, speed: 0.82, dir: 1, tiltZ: 0.08, cardScale: 0.82, phaseOffset: 0.25 },
+    { count: 6, radiusVmin: 32, speed: 0.56, dir: -1, tiltZ: -0.06, cardScale: 0.94, phaseOffset: 0.62 },
+    { count: 8, radiusVmin: 46, speed: 0.38, dir: 1, tiltZ: 0.05, cardScale: 1.04, phaseOffset: 0.1 }
   ];
 
-  /* Original minimalist UI card themes matching the design system */
+  /* Original minimalist UI card themes matching Supreeth's Design System */
   var CARD_THEMES = [
     { bg: "#141225", panel: "#1d1a34", bar: "#2a264b", accent: "#5c4ae1", soft: "#d1ccfa", muted: "#7c77a3", type: "ai-chat" },
     { bg: "#f8f4ec", panel: "#ffffff", bar: "#efe8db", accent: "#5c4ae1", soft: "#dad5f7", muted: "#9a9387", type: "design-canvas" },
@@ -31,10 +30,6 @@
     { bg: "#faf7f0", panel: "#ffffff", bar: "#ede7da", accent: "#5c4ae1", soft: "#f6d77c", muted: "#918a7e", type: "wireframe" }
   ];
 
-  function lerp(a, b, t) {
-    return a + (b - a) * t;
-  }
-
   function clamp01(v) {
     return Math.min(1, Math.max(0, v));
   }
@@ -43,56 +38,16 @@
     return Math.round(v * 100) / 100;
   }
 
-  function sampleWaypoint(progress, prop) {
-    var idx = WAYPOINTS.findIndex(function (w) {
-      return w.at >= progress;
-    });
-    var prevIndex = Math.max(0, idx - 1);
-    var a = WAYPOINTS[prevIndex];
-    var b = WAYPOINTS[Math.min(WAYPOINTS.length - 1, prevIndex + 1)];
-    if (a === b) return a[prop];
-    var local = (progress - a.at) / (b.at - a.at);
-    var smooth = local * local * (3 - 2 * local);
-    return lerp(a[prop], b[prop], smooth);
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  function sampleCamera(progress) {
-    var t = clamp01(progress);
-    if (t === 0) return { x: 0, y: 0, z: 0, roll: 0 };
-    if (t === 1) return { x: 0, y: 0, z: TRAVEL_Z, roll: 0 };
-    return {
-      x: sampleWaypoint(t, "x"),
-      y: sampleWaypoint(t, "y"),
-      z: TRAVEL_Z * lerp(t, Math.pow(t, 4), 0.8),
-      roll: sampleWaypoint(t, "roll")
-    };
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
   }
 
-  function cardVisibility(cardZ, camZ) {
-    var depth = cardZ + camZ;
-    return clamp01((depth + 380) / 140) * clamp01((70 - depth) / 30);
-  }
-
-  function opacityFrame(alpha) {
-    var a = round2(alpha);
-    return {
-      opacity: a,
-      visibility: a > 0 ? "visible" : "hidden"
-    };
-  }
-
-  function worldTransform(cam) {
-    return (
-      "rotate(" +
-      round2(cam.roll) +
-      "deg) translate3d(" +
-      round2(-cam.x) +
-      "em, " +
-      round2(-cam.y) +
-      "em, " +
-      round2(cam.z) +
-      "em)"
-    );
+  function easeInQuad(t) {
+    return t * t;
   }
 
   function buildCardMarkup(theme) {
@@ -234,74 +189,39 @@
     );
   }
 
-  function createCards(worldEl) {
-    var specs = [];
+  function createSolarCards(containerEl) {
+    var planets = [];
     var frag = document.createDocumentFragment();
+    var themeIdx = 0;
 
-    for (var i = 0; i < CARD_COUNT; i++) {
-      var angle = i * 2.39996 + 0.6;
-      var across = Math.cos(angle);
-      var up = Math.sin(angle);
-      var spec = {
-        across: across,
-        up: up,
-        z: 18 - i * 36,
-        rotateX: Math.round(up * 20),
-        rotateY: Math.round(-across * 38),
-        rotateZ: ((i * 37) % 7) - 3
-      };
-      specs.push(spec);
+    ORBITS.forEach(function (orbit, ringIdx) {
+      for (var i = 0; i < orbit.count; i++) {
+        var baseAngle = (i / orbit.count) * Math.PI * 2 + orbit.phaseOffset;
+        var card = document.createElement("div");
+        card.className = "ui-card";
+        var face = document.createElement("div");
+        face.className = "ui-face";
+        face.innerHTML = buildCardMarkup(CARD_THEMES[themeIdx % CARD_THEMES.length]);
+        card.appendChild(face);
+        frag.appendChild(card);
 
-      var card = document.createElement("div");
-      card.className = "ui-card";
-      var vis = opacityFrame(cardVisibility(spec.z, 0));
-      card.style.transform =
-        "translate(-50%, -50%) translate3d(calc(var(--across) * " +
-        spec.across.toFixed(3) +
-        "), calc(var(--up) * " +
-        spec.up.toFixed(3) +
-        "), " +
-        spec.z +
-        "vmin) rotateY(" +
-        spec.rotateY +
-        "deg) rotateX(" +
-        spec.rotateX +
-        "deg) rotateZ(" +
-        spec.rotateZ +
-        "deg)";
-      card.style.opacity = String(vis.opacity);
-      card.style.visibility = vis.visibility;
-
-      var face = document.createElement("div");
-      face.className = "ui-face";
-      face.innerHTML = buildCardMarkup(CARD_THEMES[i % CARD_THEMES.length]);
-      card.appendChild(face);
-      frag.appendChild(card);
-    }
-
-    worldEl.appendChild(frag);
-    return specs;
-  }
-
-  function buildKeyframes(specs, steps) {
-    var cameras = [];
-    for (var i = 0; i <= steps; i++) {
-      cameras.push(sampleCamera(i / steps));
-    }
-    return {
-      world: cameras.map(function (c) {
-        return { transform: worldTransform(c) };
-      }),
-      cards: specs.map(function (spec) {
-        return cameras.map(function (cam) {
-          return opacityFrame(cardVisibility(spec.z, cam.z));
+        planets.push({
+          el: card,
+          ringIdx: ringIdx,
+          radiusVmin: orbit.radiusVmin,
+          baseAngle: baseAngle,
+          speed: orbit.speed,
+          dir: orbit.dir,
+          tiltZ: orbit.tiltZ,
+          cardScale: orbit.cardScale,
+          bobPhase: themeIdx * 1.15
         });
-      })
-    };
-  }
+        themeIdx += 1;
+      }
+    });
 
-  function easeInOutCubic(t) {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    containerEl.appendChild(frag);
+    return planets;
   }
 
   function initSplash() {
@@ -314,9 +234,11 @@
     }
 
     var intro = loader.querySelector(".intro");
-    var world = loader.querySelector(".intro__world");
     var bg = loader.querySelector(".intro__bg");
-    var glow = loader.querySelector(".intro__glow");
+    var solarStage = loader.querySelector(".solar-stage");
+    var solarSystem = loader.querySelector(".solar__system");
+    var solarCore = loader.querySelector(".solar__core");
+    var solarCards = loader.querySelector(".solar__cards");
     var flash = loader.querySelector(".intro__flash");
     var mark = loader.querySelector(".loader__mark");
     var tagline = loader.querySelector(".loader__tagline");
@@ -324,7 +246,7 @@
     var svPath = loader.querySelector(".loader__sv-path");
     var pin = loader.querySelector(".loader__pin");
 
-    if (!intro || !world || !mark || !svPath || !pin) {
+    if (!intro || !solarStage || !solarCards || !mark || !svPath || !pin) {
       loader.remove();
       return;
     }
@@ -337,8 +259,106 @@
 
     var animations = [];
     var timers = [];
-    var rafId = null;
+    var solarRafId = null;
+    var drawRafId = null;
+    var phaseTwoStarted = false;
+    var visualsDone = false;
+    var ceilingTimer = null;
+    var exiting = false;
     var finished = false;
+
+    /* Splash Voiceover — autoplays on load and lets the full voiceover finish
+       before transitioning to the home screen (strictly splash-only) */
+    var createVoiceover = window.SVPortfolio && window.SVPortfolio.createSplashVoiceover;
+    var soundHint = document.getElementById("splash-audio-hint");
+    var unlockEvents = ["pointerdown", "touchstart", "mousedown", "keydown", "click"];
+
+    function removeVoiceoverUnlockListeners() {
+      unlockEvents.forEach(function (evt) {
+        window.removeEventListener(evt, unlockVoiceoverOnGesture, true);
+      });
+    }
+
+    function syncHint(isHidden) {
+      if (!soundHint) return;
+      soundHint.hidden = Boolean(isHidden || finished);
+    }
+
+    function tryFinishIfReady() {
+      if (finished || !visualsDone) return;
+      /* If voiceover is actively speaking, wait for its final word before leaving splash */
+      if (voiceover && voiceover.hasStarted() && !voiceover.isCompleted()) {
+        return;
+      }
+      timers.push(setTimeout(fadeOutAndFinish, EXIT_HOLD_MS));
+    }
+
+    var voiceover = typeof createVoiceover === "function"
+      ? createVoiceover({
+          onStart: function () {
+            removeVoiceoverUnlockListeners();
+            syncHint(true);
+            /* Extend safety ceiling so active voiceover is never cut off mid-sentence */
+            if (ceilingTimer) {
+              clearTimeout(ceilingTimer);
+              ceilingTimer = setTimeout(fadeOutAndFinish, MAX_WITH_VOICEOVER_MS);
+              timers.push(ceilingTimer);
+            }
+          },
+          onComplete: function () {
+            if (visualsDone) {
+              timers.push(setTimeout(fadeOutAndFinish, 300));
+            }
+          },
+          onBlocked: function () {
+            if (!finished) syncHint(false);
+          }
+        })
+      : null;
+
+    function unlockVoiceoverOnGesture(event) {
+      if (event && event.key === "Escape") return;
+      if (!voiceover || finished) {
+        removeVoiceoverUnlockListeners();
+        return;
+      }
+      if (voiceover.hasStarted()) {
+        removeVoiceoverUnlockListeners();
+        syncHint(true);
+        return;
+      }
+      voiceover.start(true);
+      syncHint(true);
+      removeVoiceoverUnlockListeners();
+    }
+
+    if (voiceover && voiceover.isSupported) {
+      /* Autoplay immediately on splash load */
+      voiceover.start(false);
+      unlockEvents.forEach(function (evt) {
+        window.addEventListener(evt, unlockVoiceoverOnGesture, { capture: true, passive: true });
+      });
+
+      /* Show subtle hint only if the browser blocked autoplay after 450ms */
+      timers.push(setTimeout(function () {
+        if (!finished && voiceover && !voiceover.hasStarted() && !voiceover.isCompleted()) {
+          syncHint(false);
+        }
+      }, 450));
+    }
+
+    function onVisibilityChange() {
+      if (!voiceover || finished) return;
+      if (document.hidden) {
+        voiceover.stop();
+        removeVoiceoverUnlockListeners();
+        syncHint(true);
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", function () {
+      if (voiceover) voiceover.stop();
+    });
 
     function trackAnim(el, frames, opts) {
       if (!el || typeof el.animate !== "function") return null;
@@ -351,19 +371,26 @@
       if (finished) return;
       finished = true;
       timers.forEach(clearTimeout);
-      if (rafId) cancelAnimationFrame(rafId);
+      if (solarRafId) cancelAnimationFrame(solarRafId);
+      if (drawRafId) cancelAnimationFrame(drawRafId);
       animations.forEach(function (a) {
         try {
           a.cancel();
         } catch (e) {}
       });
+      if (voiceover) voiceover.stop();
+      removeVoiceoverUnlockListeners();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       document.removeEventListener("keydown", onKeyDown);
       rootEl.style.overflow = prevOverflow;
       loader.remove();
     }
 
     function fadeOutAndFinish() {
-      if (finished) return;
+      if (finished || exiting) return;
+      exiting = true;
+      removeVoiceoverUnlockListeners();
+      if (voiceover) voiceover.stop();
       var fadeAnim = trackAnim(
         loader,
         [{ opacity: 1 }, { opacity: 0 }],
@@ -371,9 +398,9 @@
       );
       if (fadeAnim && fadeAnim.finished) {
         fadeAnim.finished.then(finishSplash).catch(finishSplash);
-      } else {
-        timers.push(setTimeout(finishSplash, EXIT_DURATION_MS));
       }
+      /* Always back up WAAPI .finished with a timer so backgrounded tabs never stall */
+      timers.push(setTimeout(finishSplash, EXIT_DURATION_MS + 100));
     }
 
     function runMarkDraw(durationMs) {
@@ -387,7 +414,7 @@
         if (finished) return;
         var raw = clamp01((now - start) / durationMs);
 
-        /* 1. Sequentially ignite the 3 starting trail dashes */
+        /* 1. Sequentially ignite the 3 starting trail dashes (Red — Ambiguity) */
         dashes.forEach(function (dash, idx) {
           var segStart = (idx / Math.max(1, dashCount)) * dashWindow;
           var segLen = dashWindow / Math.max(1, dashCount);
@@ -402,9 +429,9 @@
         svPath.style.strokeDashoffset = String(round2((1 - easeInOutCubic(pathProgress)) * 102));
 
         if (raw < 1) {
-          rafId = requestAnimationFrame(step);
+          drawRafId = requestAnimationFrame(step);
         } else {
-          /* 3. Pop in the teal destination pin & reveal "Map to Meaning" below */
+          /* 3. Pop in the green destination pin & reveal "Ambiguity To Solution" */
           if (tagline) {
             trackAnim(
               tagline,
@@ -425,86 +452,31 @@
             ],
             { duration: SOLID_DURATION_MS + 120, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
           );
+          var onVisualsComplete = function () {
+            visualsDone = true;
+            tryFinishIfReady();
+          };
           if (pinAnim && pinAnim.finished) {
             pinAnim.finished
-              .then(function () {
-                timers.push(setTimeout(fadeOutAndFinish, EXIT_HOLD_MS + 350));
-              })
-              .catch(fadeOutAndFinish);
+              .then(onVisualsComplete)
+              .catch(onVisualsComplete);
           } else {
-            timers.push(setTimeout(fadeOutAndFinish, SOLID_DURATION_MS + EXIT_HOLD_MS + 470));
+            timers.push(setTimeout(onVisualsComplete, SOLID_DURATION_MS + 140));
           }
         }
       }
-      rafId = requestAnimationFrame(step);
+      drawRafId = requestAnimationFrame(step);
     }
-
-    function onKeyDown(e) {
-      if (e.key === "Escape") {
-        fadeOutAndFinish();
-      }
-    }
-    document.addEventListener("keydown", onKeyDown);
-
-    /* Strict 10-second ceiling so the splash never runs longer than 10 seconds */
-    timers.push(setTimeout(finishSplash, TOTAL_DURATION_MS));
-
-    if (reducedMotion) {
-      loader.classList.add("loader--reduced");
-      intro.style.display = "none";
-      dashes.forEach(function (d) {
-        d.style.opacity = "1";
-        d.style.strokeDashoffset = "0";
-      });
-      svPath.style.opacity = "1";
-      svPath.style.strokeDashoffset = "0";
-      pin.style.opacity = "1";
-      pin.style.transform = "scale(1)";
-      timers.push(setTimeout(fadeOutAndFinish, 1400));
-      return;
-    }
-
-    /* Phase 1: 3D UI-card tunnel fly-through */
-    world.style.transform = worldTransform(sampleCamera(0));
-    var cardSpecs = createCards(world);
-    var keyframes = buildKeyframes(cardSpecs, 64);
-    var cardNodes = world.querySelectorAll(".ui-card");
-
-    keyframes.cards.forEach(function (frames, idx) {
-      trackAnim(cardNodes[idx], frames, { duration: TUNNEL_DURATION_MS });
-    });
-
-    trackAnim(
-      bg,
-      [{ transform: "scale(1)" }, { transform: "scale(1.35)" }],
-      { duration: TUNNEL_DURATION_MS, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" }
-    );
-
-    trackAnim(
-      glow,
-      [
-        { transform: "scale(1)", opacity: 0.9 },
-        { transform: "scale(1.6)", opacity: 1, offset: 0.68 },
-        { transform: "scale(16)", opacity: 1 }
-      ],
-      { duration: TUNNEL_DURATION_MS }
-    );
-
-    trackAnim(
-      flash,
-      [
-        { opacity: 0 },
-        { opacity: 0, offset: 0.86 },
-        { opacity: 1 }
-      ],
-      { duration: TUNNEL_DURATION_MS }
-    );
-
-    var worldAnim = trackAnim(world, keyframes.world, { duration: TUNNEL_DURATION_MS });
 
     function startPhaseTwo() {
-      if (finished) return;
+      if (finished || phaseTwoStarted) return;
+      phaseTwoStarted = true;
+      if (solarRafId) {
+        cancelAnimationFrame(solarRafId);
+        solarRafId = null;
+      }
       intro.style.display = "none";
+      loader.classList.add("loader--light");
 
       trackAnim(
         mark,
@@ -518,16 +490,149 @@
 
       timers.push(
         setTimeout(function () {
-          runMarkDraw(FILL_DURATION_MS - 500);
+          runMarkDraw(FILL_DURATION_MS);
         }, FILL_START_DELAY_MS)
       );
     }
 
-    if (worldAnim && worldAnim.finished) {
-      worldAnim.finished.then(startPhaseTwo).catch(function () {});
-    } else {
-      timers.push(setTimeout(startPhaseTwo, TUNNEL_DURATION_MS));
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        fadeOutAndFinish();
+      }
     }
+    document.addEventListener("keydown", onKeyDown);
+
+    /* Safety ceiling: 10s if silent/blocked, automatically extended to 18s when voiceover is speaking */
+    ceilingTimer = setTimeout(function () {
+      if (!voiceover || !voiceover.hasStarted() || voiceover.isCompleted()) {
+        fadeOutAndFinish();
+      }
+    }, MAX_VISUAL_FALLBACK_MS);
+    timers.push(ceilingTimer);
+
+    if (reducedMotion) {
+      loader.classList.add("loader--reduced", "loader--light");
+      intro.style.display = "none";
+      dashes.forEach(function (d) {
+        d.style.opacity = "1";
+        d.style.strokeDashoffset = "0";
+      });
+      svPath.style.opacity = "1";
+      svPath.style.strokeDashoffset = "0";
+      pin.style.opacity = "1";
+      pin.style.transform = "scale(1)";
+      timers.push(setTimeout(function () {
+        visualsDone = true;
+        tryFinishIfReady();
+      }, 1400));
+      return;
+    }
+
+    /* ----------------------------------------------------------------------
+       Phase 1: 3D Solar System of Rotating UI Cards -> Core Convergence
+       ---------------------------------------------------------------------- */
+    var planets = createSolarCards(solarCards);
+    var startTime = performance.now();
+
+    /* Timer failsafe guarantees Phase 2 starts on schedule even if rAF is throttled */
+    timers.push(setTimeout(startPhaseTwo, SOLAR_DURATION_MS + 60));
+
+    function renderSolarFrame(now) {
+      if (finished || phaseTwoStarted) return;
+      var elapsed = now - startTime;
+      var progress = clamp01(elapsed / SOLAR_DURATION_MS);
+
+      /* Viewport-responsive orbital unit (vmin) */
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var vmin = Math.min(vw, vh) / 100;
+      var isPortrait = vh > vw;
+      var orbitScale = vw <= 480 ? 0.88 : (isPortrait ? 0.92 : (vh <= 500 ? 0.88 : 1));
+      var tiltDeg = isPortrait ? 55 : 62;
+      var rollDeg = isPortrait ? -7 : -9;
+      var tiltRad = tiltDeg * (Math.PI / 180);
+      var planeRoll = rollDeg * (Math.PI / 180);
+      var cosTilt = Math.cos(tiltRad);
+      var sinTilt = Math.sin(tiltRad);
+      var cosRoll = Math.cos(planeRoll);
+      var sinRoll = Math.sin(planeRoll);
+
+      /* Gentle entry bloom (0 -> 0.14), meditative cruise, and smooth convergence (0.72 -> 1.0) */
+      var entryEase = easeOutCubic(clamp01(progress / 0.14));
+      var converge = easeInQuad(clamp01((progress - 0.72) / 0.28));
+      var radialPull = 1 - converge * 0.78;
+      var stageScale = 0.88 + 0.12 * entryEase + converge * 0.55;
+      var elapsedSec = elapsed / 1000;
+      /* Smoothly accelerate orbit slightly during convergence */
+      var orbitTime = elapsedSec + converge * converge * 2.2;
+
+      if (bg) {
+        bg.style.transform = "scale(" + round2(1 + progress * 0.22) + ")";
+      }
+
+      if (solarSystem) {
+        var ringScale = round2(stageScale * radialPull);
+        solarSystem.style.transform =
+          "scale(" + ringScale + ") rotateX(" + tiltDeg + "deg) rotateZ(" +
+          round2(rollDeg + elapsedSec * 5) + "deg)";
+        solarSystem.style.opacity = String(round2(entryEase * (1 - converge * 0.85)));
+      }
+
+      if (solarCore) {
+        var pulse = 1 + Math.sin(elapsedSec * 2.4) * 0.045;
+        var coreScale = round2((0.85 + 0.15 * entryEase) * pulse + converge * 6.5);
+        solarCore.style.transform = "scale(" + coreScale + ")";
+      }
+
+      /* Position all 18 3D cards on their tilted elliptical orbits with depth sorting */
+      planets.forEach(function (p) {
+        var theta = p.baseAngle + orbitTime * p.speed * p.dir * 1.45;
+        var r = p.radiusVmin * vmin * orbitScale * radialPull * stageScale;
+
+        /* Position on flat orbital plane */
+        var ox = Math.cos(theta) * r;
+        var oy = Math.sin(theta) * r;
+        var oz = Math.sin(theta + p.bobPhase) * (r * p.tiltZ);
+
+        /* Rotate orbital plane by ecliptic pitch (X) and subtle roll (Z) */
+        var yTilted = oy * cosTilt - oz * sinTilt;
+        var zDepth = oy * sinTilt + oz * cosTilt;
+        var xFinal = ox * cosRoll - yTilted * sinRoll;
+        var yFinal = ox * sinRoll + yTilted * cosRoll;
+
+        /* Normalize depth [-1 (far behind sun) .. +1 (front)] */
+        var maxR = 46 * vmin * orbitScale + 1;
+        var depthNorm = Math.max(-1, Math.min(1, zDepth / maxR));
+        var scale = p.cardScale * (0.66 + (depthNorm + 1) * 0.27) * (0.88 + 0.12 * entryEase);
+        var cardRotY = Math.cos(theta) * -22;
+        var cardRotX = 8 - depthNorm * 8;
+        /* Crisp solid foreground cards (up to 1.0), softly receded far-side cards (0.46) */
+        var opacity = clamp01((0.46 + (depthNorm + 1) * 0.28) * entryEase * (1 - converge * 0.92));
+
+        p.el.style.transform =
+          "translate3d(" + round2(xFinal) + "px, " + round2(yFinal) + "px, " + round2(zDepth) + "px) " +
+          "translate(-50%, -50%) " +
+          "rotateY(" + round2(cardRotY) + "deg) rotateX(" + round2(cardRotX) + "deg) " +
+          "scale(" + round2(scale) + ")";
+        p.el.style.opacity = String(round2(opacity));
+        /* Core sits at z-index 20; far-side cards pass cleanly behind the sun, near-side in front */
+        p.el.style.zIndex = String(Math.round(20 + depthNorm * 16));
+      });
+
+      /* Clean luminous white flash leading into Phase 2 */
+      if (flash) {
+        var flashProgress = clamp01((progress - 0.82) / 0.18);
+        flash.style.opacity = String(round2(easeInQuad(flashProgress)));
+      }
+
+      if (progress < 1) {
+        solarRafId = requestAnimationFrame(renderSolarFrame);
+      } else {
+        startPhaseTwo();
+      }
+    }
+
+    solarRafId = requestAnimationFrame(renderSolarFrame);
   }
 
   window.SVPortfolio = window.SVPortfolio || {};

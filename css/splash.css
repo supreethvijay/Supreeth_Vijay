@@ -1,6 +1,7 @@
 /* ==========================================================================
    10-Second Cinematic Splash Screen
-   3D UI-Card Tunnel Flight -> White Flash -> SV Brand Mark Reveal -> Exit
+   Phase 1: 3D Orbital Solar System of UI Cards -> Core Convergence & Flash
+   Phase 2: SV Brand Mark Draw-On (Red Ambiguity -> Green To Solution) -> Exit
    Supreeth's Design System
    ========================================================================== */
 
@@ -125,37 +126,281 @@
   will-change: transform, opacity;
 }
 
-/* Phase 1: 3D Cosmic Indigo Tunnel */
+/* --------------------------------------------------------------------------
+   Phase 1: 3D Orbital Solar System of UI Cards
+   -------------------------------------------------------------------------- */
+
 .intro {
   position: absolute;
   inset: 0;
   z-index: 3;
   overflow: hidden;
-  font-size: 1vmin;
-  perspective: 100em;
-  --vp-x: 51%;
-  --vp-y: 62%;
-  perspective-origin: var(--vp-x) var(--vp-y);
-  --across: 100vmin;
-  --up: 60vmin;
-  --card-scale: 2;
-  background-color: #0d0b24;
-  background-image: radial-gradient(110% 95% at var(--vp-x) var(--vp-y),
-      #7262ea 0%,
-      #4337a8 24%,
-      #221a5e 52%,
-      #0d0a28 100%);
+  --orbit-scale: 1;
+  background-color: #0b0920;
+  background-image:
+    radial-gradient(62% 58% at 50% 50%, rgba(114, 98, 234, 0.42) 0%, rgba(45, 36, 118, 0.56) 36%, rgba(15, 12, 42, 0.92) 72%, #09071a 100%);
 }
+
+.intro__bg {
+  position: absolute;
+  inset: -8%;
+  opacity: 0.48;
+  will-change: transform;
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255, 157, 92, 0.14) 0, transparent 28%),
+    radial-gradient(circle at 82% 76%, rgba(114, 98, 234, 0.24) 0, transparent 34%),
+    radial-gradient(1.5px 1.5px at 14% 22%, rgba(244, 236, 228, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 84% 18%, rgba(209, 204, 250, 0.7), transparent),
+    radial-gradient(1.2px 1.2px at 26% 78%, rgba(244, 236, 228, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 76% 84%, rgba(255, 214, 170, 0.6), transparent),
+    radial-gradient(1.2px 1.2px at 42% 14%, rgba(209, 204, 250, 0.5), transparent),
+    radial-gradient(1.2px 1.2px at 64% 88%, rgba(244, 236, 228, 0.5), transparent),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    48px 48px,
+    48px 48px;
+}
+
+.solar-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+/* Tilted Ecliptic Orbital Rings */
+.solar__system {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  transform: rotateX(62deg) rotateZ(-9deg);
+  will-change: transform;
+}
+
+.solar__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1.25px solid rgba(209, 204, 250, 0.32);
+  box-shadow: 0 0 22px rgba(114, 98, 234, 0.2);
+}
+
+.solar__ring--inner {
+  width: calc(36vmin * var(--orbit-scale));
+  height: calc(36vmin * var(--orbit-scale));
+  border-color: rgba(255, 204, 158, 0.48);
+}
+
+.solar__ring--mid {
+  width: calc(64vmin * var(--orbit-scale));
+  height: calc(64vmin * var(--orbit-scale));
+  border-color: rgba(209, 204, 250, 0.34);
+}
+
+.solar__ring--outer {
+  width: calc(92vmin * var(--orbit-scale));
+  height: calc(92vmin * var(--orbit-scale));
+  border-color: rgba(209, 204, 250, 0.24);
+  border-style: dashed;
+}
+
+/* Luminous Central Solar Core (Warm Apricot + Indigo Radiance) */
+.solar__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 20;
+  will-change: transform, opacity;
+}
+
+.solar__core-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(13rem, 36vmin, 26rem);
+  height: clamp(13rem, 36vmin, 26rem);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 245, 0.95) 0%,
+    rgba(255, 214, 170, 0.65) 16%,
+    rgba(255, 157, 92, 0.32) 34%,
+    rgba(139, 121, 247, 0.22) 58%,
+    rgba(92, 74, 225, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.solar__core-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(3.2rem, 9.5vmin, 6.2rem);
+  height: clamp(3.2rem, 9.5vmin, 6.2rem);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 34%,
+    #ffffff 0%,
+    #fff4e4 32%,
+    #ffb984 68%,
+    #8b75f2 100%
+  );
+  box-shadow:
+    0 0 28px rgba(255, 214, 170, 0.85),
+    0 0 64px rgba(139, 117, 242, 0.55),
+    inset -6px -8px 14px rgba(67, 55, 168, 0.35);
+}
+
+/* Orbiting 3D Cards Layer (shares stacking context with .solar__core) */
+.solar__cards {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
+
+.intro__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* 3D Glass-Beveled Orbiting UI Mockup Cards */
+.ui-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(6.2rem, 15.5vmin, 11.5rem);
+  aspect-ratio: 440 / 236;
+  padding: 3px;
+  border-radius: clamp(0.45rem, 1vmin, 0.75rem);
+  background: linear-gradient(150deg, #fffdf8 0%, #dcd8ec 46%, #9c98b6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 26px rgba(6, 4, 22, 0.52),
+    0 0 18px rgba(139, 121, 247, 0.22);
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.ui-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(clamp(0.45rem, 1vmin, 0.75rem) - 2px);
+  overflow: hidden;
+  background: #141225;
+}
+
+.ui-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    128deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.06) 28%,
+    rgba(0, 0, 0, 0) 45% 74%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.ui-face svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Subtle auto-hiding hint shown ONLY if the browser blocks autoplay before first click */
+.loader__sound-hint {
+  position: fixed;
+  left: 50%;
+  bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgba(244, 236, 228, 0.22);
+  border-radius: var(--radius-pill);
+  background: rgba(17, 16, 28, 0.65);
+  color: rgba(245, 244, 251, 0.92);
+  font-family: var(--font);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.loader--light .loader__sound-hint {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(17, 17, 19, 0.14);
+  color: #3a352d;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Adjustments (Mobile Portrait, Tablet Portrait, Short Landscape)
+   -------------------------------------------------------------------------- */
 
 @media (orientation: portrait) {
   .intro {
-    --across: 52vmin;
-    --up: 100vmin;
-    --card-scale: 1.5;
+    --orbit-scale: 0.92;
+  }
+
+  .solar__system {
+    transform: rotateX(55deg) rotateZ(-7deg);
+  }
+
+  .ui-card {
+    width: clamp(4.8rem, 18vmin, 8.6rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .intro {
+    --orbit-scale: 0.88;
+  }
+
+  .ui-card {
+    width: clamp(4.1rem, 16.5vmin, 5.4rem);
   }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
+  .intro {
+    --orbit-scale: 0.88;
+  }
+
   .loader__brand {
     gap: 0.75rem;
   }
@@ -185,110 +430,4 @@
     opacity: 1;
     stroke-dashoffset: 0;
   }
-}
-
-.intro__bg {
-  position: absolute;
-  inset: 0;
-  opacity: 0.42;
-  transform-origin: var(--vp-x) var(--vp-y);
-  will-change: transform;
-  background-image:
-    radial-gradient(circle at 20% 25%, rgba(209, 204, 250, 0.22) 0, transparent 32%),
-    radial-gradient(circle at 80% 78%, rgba(114, 98, 234, 0.28) 0, transparent 36%),
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: auto, auto, 48px 48px, 48px 48px;
-}
-
-.intro__glow {
-  position: absolute;
-  top: var(--vp-y);
-  left: var(--vp-x);
-  width: 130em;
-  height: 130em;
-  margin: -65em;
-  border-radius: 50%;
-  background: radial-gradient(closest-side,
-      #ffffff 0%,
-      #efedff 6%,
-      #c8beffcc 15%,
-      #a091ff73 32%,
-      #7d6ef033 56%,
-      #00000000 100%);
-  will-change: transform, opacity;
-}
-
-.intro__world {
-  position: absolute;
-  inset: 0;
-  transform-origin: var(--vp-x) var(--vp-y);
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.intro__flash {
-  position: absolute;
-  inset: 0;
-  background: #ffffff;
-  opacity: 0;
-  pointer-events: none;
-  will-change: opacity;
-}
-
-/* 3D Glass-Beveled UI Mockup Cards in the Tunnel */
-.ui-card {
-  position: absolute;
-  top: var(--vp-y);
-  left: var(--vp-x);
-  width: 46em;
-  height: 23em;
-  font-size: calc(var(--card-scale) * 1em);
-  padding: 0.32em;
-  border-radius: 1.9em;
-  background: linear-gradient(150deg, #fffdf8 0%, #dcd8ec 42%, #9c98b6 100%);
-  box-shadow:
-    inset 0 0.08em 0.04em #ffffffe6,
-    inset 0 -0.08em 0.06em #28264059,
-    0 0.12em #bdb8d4,
-    0 0.24em #a9a4c3,
-    0 0.36em #9590b2,
-    0 0.48em #807ca0,
-    0 0.6em #6c688e,
-    0 0 5em #aaa0ff40,
-    0 2.4em 5em #00000073;
-  will-change: opacity;
-}
-
-.ui-face {
-  position: relative;
-  height: 100%;
-  border-radius: 1.6em;
-  overflow: hidden;
-  background: #141225;
-}
-
-.ui-face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(128deg,
-      #ffffff4d 0%,
-      #ffffff14 26%,
-      #00000000 42% 72%,
-      #ffffff1a 100%);
-  box-shadow:
-    inset 0 0.2em 0.1em #ffffffb3,
-    inset 0.14em 0 0.1em #ffffff59,
-    inset 0 -0.22em 0.12em #0000004d,
-    inset -0.14em 0 0.1em #0000002e,
-    inset 0 0 0 0.1em #ffffff38;
-}
-
-.ui-face svg {
-  width: 100%;
-  height: 100%;
-  display: block;
 }

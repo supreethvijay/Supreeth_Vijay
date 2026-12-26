@@ -87,6 +87,10 @@ svg {
   display: block;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .visually-hidden {
   clip-path: inset(50%);
   white-space: nowrap;

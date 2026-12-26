@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var DESKTOP_BREAKPOINT = 920;
+  var DESKTOP_BREAKPOINT = 960;
 
   function initNavbar() {
     var header = document.getElementById("site-header");
@@ -15,6 +15,7 @@
       toggle.setAttribute("aria-expanded", String(open));
       drawer.classList.toggle("is-open", open);
       drawer.setAttribute("aria-hidden", String(!open));
+      drawer.inert = !open;
     }
 
     if (toggle && drawer) {

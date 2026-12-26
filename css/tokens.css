@@ -20,7 +20,7 @@
   --ink: #111113;
   --ink-warm: #24211c;
   --ink-body: #3a352d;
-  --ink-muted: #6b6b73;
+  --ink-muted: #57555c;
 
   /* Brand & Accent Palette */
   --purple: #5c4ae1;
@@ -69,7 +69,8 @@
   --grid-unit: 8px;
   --grid-sub: 40px;
   --grid-major: 80px;
-  --ruler-size: 24px;
+  --ruler-size: 0px;
+  --header-h: 4rem;
   --cell: var(--grid-unit);
 
   /* Radii */
